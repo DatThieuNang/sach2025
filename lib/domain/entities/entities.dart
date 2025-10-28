@@ -15,6 +15,7 @@ class Book {
     this.category = 'Tất cả',
     this.image = '',
     required this.price,
+<<<<<<< HEAD
     this.salePercent = 0,
     required this.salePrice,
     this.soldCount = 0,
@@ -23,11 +24,22 @@ class Book {
     this.publishedAt,
     this.flashSaleEnd,
   });
+=======
+    int? salePrice,
+    this.salePercent = 0,
+    this.soldCount = 0,
+    this.ratingAvg = 0.0,
+    this.description = '',
+    this.publishedAt,
+    this.flashSaleEnd,
+  }) : salePrice = salePrice ?? price;
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
 }
 
 class CartItem {
   final Book book;
   final int qty;
+<<<<<<< HEAD
   const CartItem({required this.book, this.qty = 1});
 
   CartItem copyWith({Book? book, int? qty}) =>
@@ -43,11 +55,43 @@ class Address {
   final String? ward; // phường
   final String? district; // quận/huyện
   final String? city; // tỉnh/thành
+=======
+  const CartItem({required this.book, required this.qty});
+
+  CartItem copyWith({Book? book, int? qty}) =>
+      CartItem(book: book ?? this.book, qty: qty ?? this.qty);
+}
+
+class Review {
+  final int rating;
+  final String text;
+  final DateTime createdAt;
+  const Review({
+    required this.rating,
+    required this.text,
+    required this.createdAt,
+  });
+}
+
+/// Địa chỉ người nhận
+class Address {
+  final String fullName;
+  final String phone;
+
+  /// Địa chỉ chính 1 dòng (ví dụ: "12 Nguyễn Trãi, P.X, Q.Y")
+  final String addressLine;
+
+  /// Các phần chi tiết – CHO PHÉP BỎ TRỐNG để tránh lỗi truyền tham số
+  final String? city;
+  final String? district;
+  final String? ward;
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
 
   const Address({
     required this.fullName,
     required this.phone,
     required this.addressLine,
+<<<<<<< HEAD
     this.ward,
     this.district,
     this.city,
@@ -56,6 +100,17 @@ class Address {
   String get line1 => addressLine;
 
   /// Chuỗi địa chỉ đầy đủ gộp từ các phần (an toàn null)
+=======
+    this.city,
+    this.district,
+    this.ward,
+  });
+
+  /// Giữ tương thích với code cũ (UI có thể đang gọi .line1)
+  String get line1 => addressLine;
+
+  /// Chuỗi địa chỉ đầy đủ gộp từ các phần
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   String get address => [
         addressLine,
         if ((ward ?? '').trim().isNotEmpty) ward,
@@ -63,7 +118,11 @@ class Address {
         if ((city ?? '').trim().isNotEmpty) city,
       ]
           .where((e) => (e ?? '').trim().isNotEmpty)
+<<<<<<< HEAD
           .map((e) => (e ?? '').trim())
+=======
+          .map((e) => e!.trim())
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
           .join(', ');
 }
 

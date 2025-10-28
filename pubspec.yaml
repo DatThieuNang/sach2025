@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 name: sports_books
+=======
+﻿name: sports_books
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
 description: Sports Books
 publish_to: 'none'
 
@@ -13,7 +17,11 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+<<<<<<< HEAD
   # UI & tiện ích
+=======
+  # UI & tiá»‡n Ã­ch
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   cupertino_icons: ^1.0.6
   cached_network_image: ^3.3.1
   provider: ^6.1.2
@@ -24,10 +32,17 @@ dependencies:
   # DI
   get_it: ^8.2.0
 
+<<<<<<< HEAD
   # (Giữ nếu bạn dùng Firebase/Google Sign-In thật sự. Nếu chưa dùng thì có thể xoá 3 dòng này.)
   firebase_core: ^4.2.0
   firebase_auth: ^6.1.1
   google_sign_in: ^7.2.0
+=======
+  # (Giá»¯ náº¿u báº¡n dÃ¹ng Firebase/Google Sign-In tháº­t sá»±. Náº¿u chÆ°a dÃ¹ng thÃ¬ cÃ³ thá»ƒ xoÃ¡ 3 dÃ²ng nÃ y.)
+  firebase_core: ^4.2.0
+  firebase_auth: ^6.1.1
+  google_sign_in: ^6.2.1
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
 
 dev_dependencies:
   flutter_test:
@@ -37,6 +52,15 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+<<<<<<< HEAD
   # Nếu bạn có asset ảnh/icon… hãy để trong thư mục assets/
   assets:
     - assets/
+=======
+  # Náº¿u báº¡n cÃ³ asset áº£nh/iconâ€¦ hÃ£y Ä‘á»ƒ trong thÆ° má»¥c assets/
+  assets:
+    - assets/
+  
+dependency_overrides:
+  google_sign_in: 6.2.1
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))

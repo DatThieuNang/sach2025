@@ -21,7 +21,11 @@ Future<void> main() async {
   await Firebase.initializeApp();
 
   final ds = MemoryDataSource();
+<<<<<<< HEAD
   final appState = AppState(dataSource: ds);
+=======
+  final appState = AppState(ds);
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   final authState = AuthState();
 
   runApp(

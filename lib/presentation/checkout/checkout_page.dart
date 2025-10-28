@@ -18,10 +18,20 @@ class CheckoutPage extends StatefulWidget {
 }
 
 class _CheckoutPageState extends State<CheckoutPage> {
+<<<<<<< HEAD
+=======
+  // Form
+  final _nameCtl = TextEditingController();
+  final _phoneCtl = TextEditingController();
+  final _addrCtl = TextEditingController();
+
+  // Coupon
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   final _couponCtl = TextEditingController();
   String? _couponError;
   int _couponPercent = 0;
 
+<<<<<<< HEAD
   ShippingType _ship = ShippingType.innerCity;
   PaymentMethod _pay = PaymentMethod.cod;
 
@@ -33,15 +43,36 @@ class _CheckoutPageState extends State<CheckoutPage> {
     'NEWUSER': 15,
   };
 
+=======
+  // chọn ship/pay
+  ShippingType _ship = ShippingType.innerCity;
+  PaymentMethod _pay = PaymentMethod.cod;
+
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   @override
   void initState() {
     super.initState();
     final app = context.read<AppState>();
+<<<<<<< HEAD
     _addr = app.address;
+=======
+    _nameCtl.text = app.address?.fullName ?? '';
+    _phoneCtl.text = app.address?.phone ?? '';
+    _addrCtl.text = [
+      app.address?.line1 ?? '',
+      app.address?.city ?? '',
+    ].where((e) => e.trim().isNotEmpty).join(', ');
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   }
 
   @override
   void dispose() {
+<<<<<<< HEAD
+=======
+    _nameCtl.dispose();
+    _phoneCtl.dispose();
+    _addrCtl.dispose();
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
     _couponCtl.dispose();
     super.dispose();
   }
@@ -57,6 +88,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
   }
 
+<<<<<<< HEAD
+=======
+  static const Map<String, int> _couponTable = {
+    'SALE10': 10,
+    'SPORTS15': 15,
+    'FREESHIP': 0,
+  };
+
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   void _applyCoupon() {
     final code = _couponCtl.text.trim().toUpperCase();
     if (code.isEmpty) {
@@ -68,7 +108,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
     if (_couponTable.containsKey(code)) {
       setState(() {
+<<<<<<< HEAD
         _couponPercent = _couponTable[code] ?? 0; // an toàn null
+=======
+        _couponPercent = _couponTable[code]!;
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
         _couponError = null;
       });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -82,6 +126,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
   }
 
+<<<<<<< HEAD
   int _subtotal(List<CartItem> items) =>
       items.fold<int>(0, (s, it) => s + it.book.salePrice * it.qty);
 
@@ -112,10 +157,40 @@ class _CheckoutPageState extends State<CheckoutPage> {
             _addr!.addressLine.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Vui lòng nhập địa chỉ giao hàng')),
+=======
+  ({int subtotal, int shipFee, int discount, int total}) _calc(
+      List<CartItem> items) {
+    final int subtotal =
+        items.fold<int>(0, (t, it) => t + it.book.salePrice * it.qty);
+    final int shipFee = _shippingFee(_ship);
+    final int discount = (subtotal * _couponPercent ~/ 100);
+    final int total = (subtotal + shipFee - discount).clamp(0, 1 << 31);
+    return (
+      subtotal: subtotal,
+      shipFee: shipFee,
+      discount: discount,
+      total: total
+    );
+  }
+
+  Future<void> _placeOrder(List<CartItem> items) async {
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Giỏ hàng trống')),
+      );
+      return;
+    }
+    if (_nameCtl.text.trim().isEmpty ||
+        _phoneCtl.text.trim().isEmpty ||
+        _addrCtl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng điền đủ thông tin người nhận')),
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
       );
       return;
     }
 
+<<<<<<< HEAD
     final sub = _subtotal(items);
     final disc = _discountValue(sub);
     final fee = _shippingFee(_ship);
@@ -140,12 +215,72 @@ class _CheckoutPageState extends State<CheckoutPage> {
       const SnackBar(content: Text('Đặt hàng thành công!')),
     );
     Navigator.of(context).maybePop();
+=======
+    // mô phỏng thanh toán ví/QR
+    switch (_pay) {
+      case PaymentMethod.cod:
+        break;
+      case PaymentMethod.momo:
+      case PaymentMethod.vnpay:
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (_) => AlertDialog(
+            title: Text(_pay == PaymentMethod.momo
+                ? 'Thanh toán MoMo'
+                : 'Thanh toán VNPay'),
+            content: const Text('Mô phỏng thanh toán thành công.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+        if (ok != true) return;
+        break;
+    }
+
+    final pricing = _calc(items);
+    final app = context.read<AppState>();
+
+    // Tạo đơn + clear giỏ
+    final orderId = await app.placeOrderFromCart(
+      fullName: _nameCtl.text.trim(),
+      phone: _phoneCtl.text.trim(),
+      addressLine: _addrCtl.text.trim(),
+      paymentMethodText: switch (_pay) {
+        PaymentMethod.cod => 'COD',
+        PaymentMethod.momo => 'MoMo',
+        PaymentMethod.vnpay => 'VNPay',
+      },
+      shippingText: switch (_ship) {
+        ShippingType.innerCity => 'Nội thành',
+        ShippingType.suburban => 'Ngoại thành',
+        ShippingType.express => 'Hoả tốc',
+      },
+      subtotal: pricing.subtotal,
+      shippingFee: pricing.shipFee,
+      discount: pricing.discount,
+      total: pricing.total,
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Đặt hàng thành công (#$orderId)')),
+    );
+
+    // Điều hướng về tab Đơn hàng (tuỳ app bạn dùng route hay đổi index)
+    Navigator.of(context).pushNamed('/orders'); // nếu bạn đã khai báo route này
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
   }
 
   @override
   Widget build(BuildContext context) {
     final app = context.watch<AppState>();
     final items = app.cart;
+<<<<<<< HEAD
 
     final subtotal = _subtotal(items);
     final discount = _discountValue(subtotal);
@@ -243,6 +378,52 @@ class _CheckoutPageState extends State<CheckoutPage> {
                       icon: const Icon(Icons.save_outlined),
                       label: const Text('Lưu địa chỉ'),
                     ),
+=======
+    final pricing = _calc(items);
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Thanh toán')),
+      body: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          // ===== Thông tin khách hàng =====
+          Text('Thông tin khách hàng',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  TextField(
+                    controller: _nameCtl,
+                    decoration: const InputDecoration(
+                      labelText: 'Họ và tên',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _phoneCtl,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Số điện thoại',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _addrCtl,
+                    decoration: const InputDecoration(
+                      labelText: 'Địa chỉ nhận hàng',
+                      border: OutlineInputBorder(),
+                    ),
+                    minLines: 1,
+                    maxLines: 2,
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
                   ),
                 ],
               ),
@@ -250,6 +431,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           ),
           const SizedBox(height: 12),
 
+<<<<<<< HEAD
           // ===== Danh sách sản phẩm =====
           Text('Sản phẩm',
               style: Theme.of(context)
@@ -288,11 +470,42 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   formatVnd(it.lineTotal),
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
+=======
+          // ===== Mã giảm giá =====
+          Text('Mã giảm giá',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _couponCtl,
+                      decoration: InputDecoration(
+                        hintText: 'Nhập mã (SALE10, SPORTS15, FREESHIP...)',
+                        border: const OutlineInputBorder(),
+                        errorText: _couponError,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: _applyCoupon,
+                    child: const Text('Áp dụng'),
+                  ),
+                ],
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
               ),
             ),
           ),
           const SizedBox(height: 12),
 
+<<<<<<< HEAD
           // ===== Vận chuyển =====
           Text('Vận chuyển',
               style: Theme.of(context)
@@ -300,6 +513,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   .titleMedium
                   ?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
+=======
+          // ===== Giao hàng =====
+          Text('Hình thức giao hàng',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
           Card(
             child: Column(
               children: [
@@ -337,8 +559,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
+<<<<<<< HEAD
                   ?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 6),
+=======
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
           Card(
             child: Column(
               children: [
@@ -352,19 +579,28 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   value: PaymentMethod.momo,
                   groupValue: _pay,
                   onChanged: (v) => setState(() => _pay = v!),
+<<<<<<< HEAD
                   title: const Text('MoMo'),
+=======
+                  title: const Text('Ví MoMo'),
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
                 ),
                 RadioListTile<PaymentMethod>(
                   value: PaymentMethod.vnpay,
                   groupValue: _pay,
                   onChanged: (v) => setState(() => _pay = v!),
+<<<<<<< HEAD
                   title: const Text('VNPay'),
+=======
+                  title: const Text('VNPay QR'),
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
                 ),
               ],
             ),
           ),
           const SizedBox(height: 12),
 
+<<<<<<< HEAD
           // ===== Mã giảm giá =====
           Text('Mã giảm giá',
               style: Theme.of(context)
@@ -411,10 +647,56 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   _kv('Phí vận chuyển', formatVnd(shipFee)),
                   const Divider(height: 20),
                   _kv('Tổng cộng', formatVnd(total), bold: true),
+=======
+          // ===== Sản phẩm =====
+          Text('Sản phẩm',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          ...items.map(
+            (it) => Card(
+              child: ListTile(
+                leading: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: MemoryDataSource.safeImage(it.book.image,
+                        fit: BoxFit.cover),
+                  ),
+                ),
+                title: Text(it.book.title,
+                    maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text('${it.qty} × ${formatVnd(it.book.salePrice)}'),
+                trailing: Text(
+                  formatVnd(it.book.salePrice * it.qty),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          // ===== Tổng tiền =====
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                children: [
+                  _line('Tạm tính', formatVnd(pricing.subtotal)),
+                  _line('Phí vận chuyển', formatVnd(pricing.shipFee)),
+                  _line('Giảm giá (${_couponPercent}%)',
+                      '-${formatVnd(pricing.discount)}'),
+                  const Divider(),
+                  _line('TỔNG', formatVnd(pricing.total), bold: true),
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
                 ],
               ),
             ),
           ),
+<<<<<<< HEAD
           const SizedBox(height: 24),
 
           // ===== Đặt hàng =====
@@ -424,12 +706,29 @@ class _CheckoutPageState extends State<CheckoutPage> {
             label: const Text('Đặt hàng'),
           ),
           const SizedBox(height: 12),
+=======
+
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: items.isEmpty ? null : () => _placeOrder(items),
+            icon: const Icon(Icons.lock),
+            label: Text('Thanh toán ${formatVnd(pricing.total)}'),
+            style: FilledButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: const StadiumBorder(),
+            ),
+          ),
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
         ],
       ),
     );
   }
 
+<<<<<<< HEAD
   Widget _kv(String label, String value, {bool bold = false}) {
+=======
+  Widget _line(String label, String value, {bool bold = false}) {
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Miscellaneous
 *.class
 *.log
@@ -43,3 +44,27 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+=======
+﻿# Flutter/Dart
+.dart_tool/
+.packages
+.pub-cache/
+build/
+coverage/
+*.lock
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Android/iOS/macOS
+android/.gradle/
+android/build/
+ios/Pods/
+ios/Runner.xcworkspace/
+macos/Pods/
+
+# Others
+pubspec.lock
+>>>>>>> 53014f7 (chore: initial commit (Flutter project))
